@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>H.S.C.O. x Mangalam Organics | Pitch Deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Design System Variables */
+        :root {
+            --hsco-yellow: #F5C300;
+            --hsco-white: #FFFFFF;
+            --mangalam-red: #C0392B;
+            --mangalam-green: #1E6B3C;
+            --bg-dark: #0a0a0c;
+            --bg-card: rgba(20, 20, 24, 0.85);
+            --text-main: #f5f5f7;
+            --text-muted: #a1a1a6;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --ease-apple: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Reset & Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom cursor */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--hsco-yellow);
+            color: var(--bg-dark);
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background-color: var(--hsco-yellow);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s var(--ease-apple), height 0.3s var(--ease-apple), background-color 0.3s var(--ease-apple), mix-blend-mode 0.3s;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.hovering {
+            width: 60px;
+            height: 60px;
+            background-color: var(--mangalam-red);
+            mix-blend-mode: normal;
+            opacity: 0.5;
+        }
+
+        /* Typography */
+        h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; }
+        p { line-height: 1.6; color: var(--text-muted); }
+
+        /* Scroll Reveal Utility Classes */
+        .reveal-up { transform: translateY(60px); opacity: 0; transition: all 1.2s var(--ease-apple); }
+        .reveal-scale { transform: scale(0.9); opacity: 0; transition: all 1.2s var(--ease-apple); }
+        .reveal-fade { opacity: 0; transition: opacity 1.5s var(--ease-apple); }
+        
+        .is-visible { transform: translateY(0) scale(1); opacity: 1; }
+
+        /* Header / Logos */
+        header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+            pointer-events: none;
+        }
+
+        .logo-hsco { height: 40px; pointer-events: auto; }
+        .logo-mangalam { height: 50px; pointer-events: auto; filter: brightness(0) invert(1); }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+            background-attachment: fixed;
+            filter: brightness(0.4);
+            transform: scale(1.1);
+            transition: transform 2s ease-out;
+        }
+
+        .hero.is-loaded .hero-bg { transform: scale(1); }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 7rem);
+            color: var(--hsco-white);
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .hero-title span {
+            display: inline-block;
+            color: transparent;
+            -webkit-text-stroke: 2px var(--hsco-yellow);
+        }
+
+        /* Bottom Tab Bar & Floating Panel */
+        .dock-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 90%;
+            max-width: 900px;
+        }
+
+        .floating-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+            transition: all 0.5s var(--ease-apple);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .floating-panel.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .sub-btn {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-main);
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sub-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--hsco-yellow);
+            color: var(--hsco-yellow);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 195, 0, 0.1);
+        }
+
+        .dock-bar {
+            background: rgba(10, 10, 12, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            padding: 10px 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .dock-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .dock-tab:hover, .dock-tab.active {
+            color: var(--hsco-white);
+        }
+
+        .dock-tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 0; height: 3px;
+            background: var(--hsco-yellow);
+            border-radius: 3px;
+            transition: width 0.3s var(--ease-apple);
+        }
+
+        .dock-tab:hover::after, .dock-tab.active::after { width: 80%; }
+
+        /* Problem Sections */
+        .section-wrapper { margin-top: 100vh; } /* Push below hero */
+        
+        .problem-section {
+            display: flex;
+            flex-direction: column;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Part A */
+        .part-a {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 100px 5vw;
+            overflow: hidden;
+        }
+
+        .bg-img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            filter: brightness(0.25);
+            z-index: 1;
+        }
+
+        .card-container {
+            position: relative;
+            z-index: 2;
+            background: var(--bg-card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 50px;
+            max-width: 700px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+        }
+
+        .card-tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--hsco-yellow);
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .statement {
+            margin-bottom: 30px;
+            padding-left: 20px;
+            border-left: 4px solid var(--mangalam-red);
+        }
+
+        .statement h3 { font-size: 1.8rem; margin-bottom: 10px; }
+        .statement p { color: var(--text-main); font-size: 1.1rem; }
+
+        .solution {
+            margin-bottom: 30px;
+            padding-left: 20px;
+            border-left: 4px solid var(--mangalam-green);
+            background: linear-gradient(90deg, rgba(30,107,60,0.1) 0%, transparent 100%);
+            padding-top: 10px; padding-bottom: 10px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .solution h3 { font-size: 1.5rem; margin-bottom: 10px; color: var(--mangalam-green); }
+
+        .case-study {
+            background: rgba(255,255,255,0.03);
+            border: 1px dashed rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .case-icon { font-size: 1.5rem; }
+        .case-study h4 { color: var(--hsco-white); margin-bottom: 5px; }
+        .case-study p { font-size: 0.95rem; margin: 0; }
+
+        /* Part B: Video Section */
+        .part-b {
+            background: #000;
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 80px 5vw;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            aspect-ratio: 16 / 9;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .video-wrapper iframe {
+            width: 100%; height: 100%; border: none;
+            transition: transform 0.5s ease;
+        }
+
+        .video-wrapper:hover iframe { transform: scale(1.02); }
+
+        .video-caption {
+            margin-top: 25px;
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .video-caption h4 { font-size: 1.4rem; color: var(--hsco-white); margin-bottom: 10px; }
+        .video-caption p { font-size: 1rem; color: var(--text-muted); }
+
+        /* CTA Button Shimmer */
+        .btn-shimmer {
+            position: relative;
+            display: inline-block;
+            padding: 15px 30px;
+            background: var(--hsco-yellow);
+            color: #000;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 50px;
+            text-decoration: none;
+            overflow: hidden;
+            margin-top: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+        }
+
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .btn-shimmer:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(245, 195, 0, 0.4);
+        }
+        
+        .btn-shimmer:hover::after { left: 100%; }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .floating-panel { grid-template-columns: repeat(2, 1fr); }
+            header { padding: 20px; }
+            .logo-hsco, .logo-mangalam { height: 30px; }
+            .card-container { padding: 30px; }
+        }
+        @media (max-width: 600px) {
+            .floating-panel { grid-template-columns: 1fr; max-height: 50vh; overflow-y: auto; }
+            .hero-title { font-size: 2.5rem; }
+            .dock-bar { padding: 8px 12px; }
+            .dock-tab { font-size: 0.85rem; padding: 8px 12px; }
+            .statement h3 { font-size: 1.4rem; }
+            .solution h3 { font-size: 1.3rem; }
+            .cursor { display: none; } /* Disable custom cursor on mobile */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor Follower -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- Header -->
+    <header class="reveal-fade">
+        <img src="hsco-logo.png" alt="HSCO Logo" class="logo-hsco interactive">
+        <img src="mangalam-logo.png" alt="Mangalam Organics Logo" class="logo-mangalam interactive">
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1 class="hero-title reveal-up" style="transition-delay: 0.2s;">Precision.<br><span>Scale.</span><br>Trust.</h1>
+            <p class="reveal-up" style="transition-delay: 0.4s; font-size: 1.2rem; max-width: 600px; margin: 0 auto; color: #fff;">
+                Engineered weighing solutions to elevate Mangalam Organics' manufacturing excellence.
+            </p>
+        </div>
+    </section>
+
+    <!-- Interactive Navigation Dock -->
+    <div class="dock-container reveal-up" style="transition-delay: 0.8s;">
+        <div class="floating-panel" id="floatingPanel">
+            <button class="sub-btn interactive" onclick="scrollToSection('prob1')">1. Formula Errors</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob2')">2. Production Slowdowns</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob3')">3. Audit Failures</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob4')">4. Material Wastage</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob5')">5. No Real-time Data</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob6')">6. Inconsistent Quality</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob7')">7. Equipment Downtime</button>
+            <button class="sub-btn interactive" onclick="scrollToSection('prob8')">8. Lack of Traceability</button>
+        </div>
+        <div class="dock-bar">
+            <button class="dock-tab interactive active" id="toggleDockBtn">View Solutions Matrix</button>
+        </div>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div class="section-wrapper">
+
+        <!-- PROBLEM 1 -->
+        <section class="problem-section" id="prob1">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?q=80&w=2070&auto=format&fit=crop" alt="Lab" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">01 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 Inaccurate Batch Weighing</h3>
+                        <p>Mangalam Organics faces formula errors due to imprecise manual dosing in chemical formulation, risking batch rejection.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 Automated Dosing Systems</h3>
+                        <p>H.S.C.O. installs ultra-precision, automated hopper scales integrated directly with your PLC to eliminate human error.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Reduced batch rejection rate by 94% within the first quarter of deployment.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>Precision in Action</h4>
+                    <p>Watch how automated micro-dosing systems guarantee zero-variance batch execution.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 2 -->
+        <section class="problem-section" id="prob2">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1616423640778-28d1b53229bd?q=80&w=2070&auto=format&fit=crop" alt="Warehouse" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">02 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 Production Slowdowns</h3>
+                        <p>Manual weighing processes create severe bottlenecks on the floor, delaying the packaging and dispatch lines.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 In-Motion Conveyor Scales</h3>
+                        <p>Dynamic, inline weighing solutions capture weight data instantly without stopping the production line.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Increased total line throughput by 40% and reduced shift overtime.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>Dynamic Weighing</h4>
+                    <p>Continuous flow maintained effortlessly with inline weight capture.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 3 -->
+        <section class="problem-section" id="prob3">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2070&auto=format&fit=crop" alt="Audit" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">03 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 Audit & Compliance Failures</h3>
+                        <p>Siloed, paper-based weight records make regulatory audits a nightmare, causing potential compliance infractions.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 Digital Audit Trails (21 CFR Part 11)</h3>
+                        <p>Tamper-proof, digitally encrypted weighing logs synchronized securely to your ERP systems.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Achieved 100% data integrity score during the latest regulatory compliance audit.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>Seamless Compliance</h4>
+                    <p>Automated reporting that satisfies all stringent chemical and organic manufacturing regulations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 4 -->
+        <section class="problem-section" id="prob4">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1605600659873-d808a1d14b1c?q=80&w=2070&auto=format&fit=crop" alt="Material" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">04 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 Raw Material Wastage</h3>
+                        <p>Imprecise dosing and overfilling containers leads to thousands of dollars in wasted expensive raw organic materials.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 High-Resolution Load Cells</h3>
+                        <p>We deploy IP68-rated, high-resolution load cells with smart cut-off algorithms to hit exact target weights.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Saved over $120k annually in previously "given away" surplus material.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>Stop The Leakage</h4>
+                    <p>Target weight logic ensures not a single gram of product is wasted.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 5 -->
+        <section class="problem-section" id="prob5">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop" alt="Data" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">05 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 No Real-Time Visibility</h3>
+                        <p>Production managers lack real-time insights into material flow, making rapid decision-making impossible.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 Cloud-Connected Indicators</h3>
+                        <p>IoT-enabled weight terminals stream live data directly to a centralized management dashboard via Wi-Fi/Ethernet.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Managers resolved line blockages 60% faster utilizing predictive dashboard alerts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>IoT Dashboard Integration</h4>
+                    <p>Your entire plant's weighing network, visualized in real-time.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 6 -->
+        <section class="problem-section" id="prob6">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=2070&auto=format&fit=crop" alt="Quality" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">06 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 Inconsistent Product Quality</h3>
+                        <p>Variable input weights create end-product inconsistencies, damaging brand reputation and customer trust.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 Intelligent Recipe Management</h3>
+                        <p>Software-driven scale terminals that guide operators step-by-step, enforcing strict tolerance limits before proceeding.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Batch consistency scores improved to an unprecedented 99.8% standard.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>Guided Formulation</h4>
+                    <p>The scale acts as the quality gatekeeper, refusing to advance if tolerances aren't met.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 7 -->
+        <section class="problem-section" id="prob7">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1581092335397-9583eb92d232?q=80&w=2070&auto=format&fit=crop" alt="Maintenance" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">07 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 High Maintenance Downtime</h3>
+                        <p>Legacy equipment fails frequently in harsh chemical environments, causing expensive, unplanned line halts.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 Rugged, Self-Calibrating Scales</h3>
+                        <p>H.S.C.O. provides anti-corrosive, SS316 stainless steel platforms with built-in auto-diagnostic/calibration tools.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Equipment-related downtime drastically reduced by 75% year-over-year.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>Built for Extremes</h4>
+                    <p>Designed to withstand washdowns, corrosives, and the demands of 24/7 manufacturing.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROBLEM 8 -->
+        <section class="problem-section" id="prob8">
+            <div class="part-a">
+                <img src="https://images.unsplash.com/photo-1507925922837-326f1c59a4f9?q=80&w=2070&auto=format&fit=crop" alt="Logistics" class="bg-img parallax-img">
+                <div class="card-container reveal-up">
+                    <span class="card-tag">08 / Challenge</span>
+                    <div class="statement reveal-up" style="transition-delay: 0.2s;">
+                        <h3>🔴 Lack of Traceability</h3>
+                        <p>When an issue occurs, tracking the exact weight parameters and operators of a specific batch is nearly impossible.</p>
+                    </div>
+                    <div class="solution reveal-up" style="transition-delay: 0.4s;">
+                        <h3>🟢 Barcode & RFID Integration</h3>
+                        <p>Every weighing event is tied to an operator ID and batch barcode, generating an unbroken chain of custody.</p>
+                    </div>
+                    <div class="case-study reveal-up" style="transition-delay: 0.6s;">
+                        <div class="case-icon">📋</div>
+                        <div>
+                            <h4>Impact Demonstrated</h4>
+                            <p>Mock recall tracing time reduced from an average of 2 days down to 14 minutes.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Final CTA inside the last card -->
+                    <div style="text-align: center; margin-top: 40px;">
+                        <a href="#" class="btn-shimmer interactive">Deploy H.S.C.O. Systems</a>
+                    </div>
+                </div>
+            </div>
+            <div class="part-b">
+                <div class="video-wrapper reveal-scale">
+                    <iframe src="https://www.youtube.com/embed/ysz5S6PUM-U?autoplay=0&mute=1&controls=0&loop=1" allowfullscreen></iframe>
+                </div>
+                <div class="video-caption reveal-up">
+                    <h4>End-to-End Tracking</h4>
+                    <p>Total transparency from raw material receipt to finished goods dispatch.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 1. Custom Cursor Logic ---
+            const cursor = document.getElementById('cursor');
+            const interactiveElements = document.querySelectorAll('.interactive, button, a');
+
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+            });
+
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hovering'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hovering'));
+            });
+
+            // --- 2. Initial Page Load Animation ---
+            setTimeout(() => {
+                document.querySelector('.hero').classList.add('is-loaded');
+            }, 100);
+
+            // --- 3. Intersection Observer for Scroll Reveals ---
+            const revealOptions = {
+                threshold: 0.15,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const revealOnScroll = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add('is-visible');
+                    // Optional: stop observing once revealed
+                    // observer.unobserve(entry.target); 
+                });
+            }, revealOptions);
+
+            const revealElements = document.querySelectorAll('.reveal-up, .reveal-scale, .reveal-fade');
+            revealElements.forEach(el => revealOnScroll.observe(el));
+
+            // --- 4. Dock / Floating Panel Toggle Logic ---
+            const dockBtn = document.getElementById('toggleDockBtn');
+            const floatingPanel = document.getElementById('floatingPanel');
+            let isPanelOpen = false;
+
+            dockBtn.addEventListener('click', () => {
+                isPanelOpen = !isPanelOpen;
+                if(isPanelOpen) {
+                    floatingPanel.classList.add('active');
+                    dockBtn.innerText = "Close Solutions Matrix";
+                    dockBtn.style.color = "var(--hsco-yellow)";
+                } else {
+                    floatingPanel.classList.remove('active');
+                    dockBtn.innerText = "View Solutions Matrix";
+                    dockBtn.style.color = "var(--text-muted)";
+                }
+            });
+
+            // Close panel when clicking outside
+            document.addEventListener('click', (e) => {
+                if(!e.target.closest('.dock-container') && isPanelOpen) {
+                    isPanelOpen = false;
+                    floatingPanel.classList.remove('active');
+                    dockBtn.innerText = "View Solutions Matrix";
+                    dockBtn.style.color = "var(--text-muted)";
+                }
+            });
+
+            // --- 5. Smooth Scroll & Staggered Menu Cascade ---
+            window.scrollToSection = function(sectionId) {
+                const section = document.getElementById(sectionId);
+                if(section) {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                    // Auto-close menu on selection
+                    isPanelOpen = false;
+                    floatingPanel.classList.remove('active');
+                    dockBtn.innerText = "View Solutions Matrix";
+                    dockBtn.style.color = "var(--text-muted)";
+                }
+            };
+
+            // Setup staggered transitions for sub-buttons
+            const subBtns = document.querySelectorAll('.sub-btn');
+            subBtns.forEach((btn, index) => {
+                btn.style.transitionDelay = `${index * 0.05}s`;
+            });
+
+            // --- 6. Parallax Scroll Effect for Background Images ---
+            const parallaxImages = document.querySelectorAll('.parallax-img');
+            window.addEventListener('scroll', () => {
+                let scrollY = window.scrollY;
+                parallaxImages.forEach(img => {
+                    let rect = img.parentElement.getBoundingClientRect();
+                    // Apply slight Y transform based on element's position in viewport
+                    if(rect.top < window.innerHeight && rect.bottom > 0) {
+                        img.style.transform = `translateY(${rect.top * 0.15}px) scale(1.1)`;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
